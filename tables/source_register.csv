@@ -1,0 +1,11 @@
+Variable,Source,Frequency,Unit
+10Y yields,CEDIF,Monthly,Yield (%)
+GDP growth,Eurostat namq_10_gdp,Quarterly,Real GDP q/q (%)
+Government debt,Eurostat gov_10q_ggdebt,Quarterly,% GDP
+Current account,Eurostat bop_gdp6_q,Quarterly,% GDP
+Interest expenditure,Eurostat gov_10q_ggnfa,Quarterly,% GDP
+Fiscal balance,Eurostat gov_10q_ggnfa,Quarterly,% GDP
+HICP,Eurostat prc_hicp_minr,Monthly,Monthly change (%)
+Unemployment,Eurostat une_rt_m,Monthly,% labour force
+CISS,ECB Data Portal,Monthly dataset,Stress index
+VIX,FRED VIXCLS,Daily source,Volatility index
