@@ -46,7 +46,7 @@ The source panel contains **3,120 country-month records**. Government yields are
 ```text
 ADA-Sovereign-Spreads/
 ├── README.md
-├── requirements.txt          # Add before submission
+├── requirements.txt          
 ├── data/
 │   ├── raw/                  # Original Eurostat, ECB, FRED and market exports
 │   └── processed/
