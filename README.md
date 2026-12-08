@@ -76,7 +76,9 @@ The two `*_testing_smalldata.ipynb` notebooks document early development checks 
 
 ## Reproducing the analysis
 
-**Environment:** Python 3, Jupyter, pandas, NumPy, scikit-learn, Matplotlib and the Excel-reading packages required by the acquisition/cleaning notebooks. Use the committed `requirements.txt` to install exact dependencies once that file has been added.
+**Environment:** Python 3, Jupyter, pandas, NumPy, scikit-learn, Matplotlib and the Excel-reading packages required by the acquisition/cleaning notebooks. Use the committed `requirements.txt` to install exact dependencies : 
+pip install -r requirements.txt
+
 
 **Suggested execution order, from the repository root:**
 
@@ -88,7 +90,7 @@ The two `*_testing_smalldata.ipynb` notebooks document early development checks 
 6. Run `notebooks/04_2_modelling_hicp_lag1m.ipynb`, `notebooks/04_3_modelling_hicp1m_unemployment2m.ipynb` and `notebooks/06_pandemic_counterfactual.ipynb` for secondary diagnostics.
 
 
-**Approximate full running time:** **To be measured and entered before submission** on the actual course workspace.  
+**Approximate full running time:** 
 
 ## Research limitations and attribution
 
