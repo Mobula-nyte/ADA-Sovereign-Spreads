@@ -24,11 +24,11 @@ Forecasts are produced at **one-month and twelve-month horizons**. Three approac
 
 ## Data and provenance
 
-The source panel contains **3,120 country-month records**. Government yields are monthly averages; the target variables and persistence forecasts are expressed in percentage points. Quarterly fundamentals are repeated across their three calendar months and lagged to approximate information availability. Historical statistical revisions may remain in the downloaded series.
+The source panel contains **3,120 country-month records**. Government yields are monthly closing bid yields (the original export labels the field `BID_YIELD` and observation type `Close`); the target variables and persistence forecasts are expressed in percentage points. Quarterly fundamentals are repeated across their three calendar months and lagged to approximate information availability. Historical statistical revisions may remain in the downloaded series.
 
 | Input | Provider and reference | Original frequency / units |
 |---|---|---|
-| 10-year government bond yields | **CEDIF**, university financial data station | Monthly averages, percent |
+| 10-year government bond yields | LSEG Datastream, accessed through CEDIF at UNIL; see [series identifiers](data/preparation/README.md#1-sovereign-bond-yields) | Monthly closing bid yields, percent |
 | Real GDP growth | Eurostat `namq_10_gdp` | Quarterly, quarter-on-quarter real growth, seasonally/calendar adjusted, percent |
 | General government debt | Eurostat `gov_10q_ggdebt` | Quarterly, percent of GDP |
 | Current-account balance | Eurostat `bop_gdp6_q` | Quarterly, percent of GDP, unadjusted |
@@ -36,10 +36,12 @@ The source panel contains **3,120 country-month records**. Government yields are
 | Fiscal balance / net lending or borrowing | Eurostat `gov_10q_ggnfa` | Quarterly, percent of GDP, unadjusted |
 | HICP (all items) | Eurostat `prc_hicp_minr` | Monthly rate of change, percent |
 | Unemployment (total) | Eurostat `une_rt_m` | Monthly, percent of labour force, seasonally adjusted |
-| Composite Indicator of Systemic Stress (CISS) | **ECB Data Portal** | Original ECB series identifier not recorded; monthly values used in modelling |
-| VIX | **FRED `VIXCLS`** (Cboe Volatility Index) | Daily index; monthly values used in modelling |
+| Composite Indicator of Systemic Stress (CISS) | ECB Data Portal `CISS.D.U2.Z0Z.4F.EC.SS_CIN.IDX` | Daily index; arithmetic monthly mean of available observations |
+| VIX | **FRED `VIXCLS`** (Cboe Volatility Index) | Daily closing index; arithmetic monthly mean of available observations |
 
-    
+
+See [data preparation and provenance](data/preparation/README.md) for all ten Datastream identifiers, original extraction metadata, Power Query merge instructions, Excel spread construction, and CISS/VIX aggregation. Redistribution permission remains unconfirmed, especially for Datastream-derived data and Cboe VIX data accessed through FRED.
+
 ## Repository structure
 
 ```text
@@ -47,13 +49,19 @@ ADA-Sovereign-Spreads/
 ├── README.md
 ├── requirements.txt          
 ├── data/
-│   ├── raw/                  # Original Eurostat, ECB, FRED and market exports
+│   ├── raw/                  # Eurostat exports and assembled monthly inputs
+│   ├── preparation/          # Source register and reconstruction instructions
+│   │   ├── README.md
+│   │   └── monthly_panel.pq
 │   └── processed/
 │       ├── sovereign_spreads_clean.csv
 │       ├── sovereign_spreads_extended.csv
 │       ├── sovereign_spreads_lagged.csv
 │       ├── sovereign_spreads_model.csv
-│       └── forecast_predictions_2022_2025.csv
+│       ├── forecast_predictions_2022_2025.csv
+│       ├── forecast_predictions_hicp_lag1m.csv
+│       ├── forecast_predictions_hicp1m_unemployment2m.csv
+│       └── forecast_predictions_pandemic_diagnostic.csv
 ├── notebooks/
 │   ├── 01_data_acquisition.ipynb
 │   ├── 02_data_cleaning.ipynb  # Legacy annual experiment
@@ -93,7 +101,7 @@ Open each notebook in a fresh Python kernel and run all cells, in this order:
 
 The older annual experiment is separate: run `02_data_cleaning.ipynb`, `03_exploration_testing_smalldata.ipynb`, and `04_modelling_testing_smalldata.ipynb` only if reproducing that preliminary experiment.
 
-The starting monthly master CSV, `data/raw/sovereign_spread_quarterly.csv`, is already assembled. The original spreadsheet exports are retained; the exact manual steps that produced the master CSV from these exports and the market data must be documented by the author. The CISS and VIX files are already monthly; the code does not reproduce the original daily-to-monthly conversion. Redistribution permissions, especially for CEDIF market data, remain to be verified before submission.
+The starting monthly master CSV, `data/raw/sovereign_spread_quarterly.csv`, was assembled in Excel using Power Query, with German-relative spreads calculated in Excel. See [reconstruction instructions](data/preparation/README.md) and the [recovered monthly merging query](data/preparation/monthly_panel.pq). The seven upstream Power Query scripts and exact extraction filters have not all been recovered, and the reconstruction from original exports has not been rerun. The CISS and VIX files are already monthly; their daily-to-monthly aggregation is documented but is not automated in the notebooks. Redistribution permissions remain unconfirmed; existing files are not proof of permission.
 
 **Approximate full running time:** Not yet measured after the refactor. Record a fresh-clone run on the course workspace before submission. No specialised accelerator is used by these models; actual workspace compatibility remains to be tested.
 
@@ -103,4 +111,4 @@ The exercise uses approximate publication lags and historically revised macroeco
 
 ChatGPT was used to support code development/debugging, methodological discussion, analysis interpretation, and drafting/editing documentation.
 
-ChatGPT also assisted with the December 2026 reproducibility refactor: shared functions, explicit hyperparameter-grid passing, portable paths, separate monthly preparation, distinct diagnostic outputs, the unemployment partial-dependence correction, and four-panel figure generation. Existing model specifications and committed data/results were retained. A fresh-kernel execution check is required before submission.
+ChatGPT also assisted with the December 2026 reproducibility refactor: shared functions, explicit hyperparameter-grid passing, portable paths, separate monthly preparation, distinct diagnostic outputs, the unemployment partial-dependence correction, and four-panel figure generation. Existing model specifications and committed data/results were retained. The author subsequently ran the eight principal and diagnostic notebooks in Codespaces and reported that the principal results matched. Fresh-clone execution and runtime measurement remain to be documented. ChatGPT also assisted in documenting the data sources, recovered Power Query workflow and Excel spread calculation; the original merging code was supplied by the author.
