@@ -56,7 +56,9 @@ ADA-Sovereign-Spreads/
 │       └── forecast_predictions_2022_2025.csv
 ├── notebooks/
 │   ├── 01_data_acquisition.ipynb
-│   ├── 02_data_cleaning.ipynb
+│   ├── 02_data_cleaning.ipynb  # Legacy annual experiment
+│   ├── 02_monthly_data_cleaning.ipynb
+│   ├── helpers.py
 │   ├── 03_1_exploration_real_data.ipynb
 │   ├── 03_exploration_testing_smalldata.ipynb
 │   ├── 04_1_modelling_real_data.ipynb
@@ -65,37 +67,40 @@ ADA-Sovereign-Spreads/
 │   ├── 04_modelling_testing_smalldata.ipynb
 │   ├── 05_results.ipynb
 │   └── 06_pandemic_counterfactual.ipynb
-└── figures/
-    ├── yield_forecast_1m.pdf
-    ├── yield_forecast_12m.pdf
-    ├── spread_forecast_1m.pdf
-    └── spread_forecast_12m.pdf
+├── figures/                  # Generated figures
+└── tables/                   # Generated CSV and LaTeX tables
 ```
 
 The two `*_testing_smalldata.ipynb` notebooks document early development checks and are **not** the principal empirical results. Notebook `04_1` is the original specification; `04_2` and `04_3` are post-hoc lag robustness exercises. Notebook `05_results` creates forecast visualisations, while `06_pandemic_counterfactual` studies sensitivity to pandemic-era inputs.
 
 ## Reproducing the analysis
 
-**Environment:** Python 3, Jupyter, pandas, NumPy, scikit-learn, Matplotlib and the Excel-reading packages required by the acquisition/cleaning notebooks. Use the committed `requirements.txt` to install exact dependencies : 
+Use Python 3 and a Jupyter environment. From the repository root, install dependencies:
+
+```bash
 pip install -r requirements.txt
+jupyter lab
+```
 
+Open each notebook in a fresh Python kernel and run all cells, in this order:
 
-**Suggested execution order, from the repository root:**
+1. `notebooks/01_data_acquisition.ipynb` — verify the committed inputs.
+2. `notebooks/02_monthly_data_cleaning.ipynb` — merge the existing country-month master panel with monthly CISS and VIX; create the original publication-lag features and write the extended and lagged datasets.
+3. `notebooks/03_1_exploration_real_data.ipynb` — descriptive exploration (does not overwrite the modelling inputs).
+4. `notebooks/04_1_modelling_real_data.ipynb` — estimate the principal models and export `data/processed/forecast_predictions_2022_2025.csv`.
+5. `notebooks/05_results.ipynb` — regenerate the paper tables and figures, including the four-panel forecast plot, using the principal predictions.
+6. Optional detailed diagnostics: `04_2_modelling_hicp_lag1m.ipynb`, `04_3_modelling_hicp1m_unemployment2m.ipynb`, and `06_pandemic_counterfactual.ipynb` in the notebooks directory. Each writes its own predictions file rather than replacing the principal predictions.
 
-1. Obtain the required `data/raw/` sources with the permissions described above, or use authorised existing data files.
-2. Run `notebooks/01_data_acquisition.ipynb` and `notebooks/02_data_cleaning.ipynb` to prepare the modelling inputs. Confirm their documented input/output paths.
-3. Run `notebooks/03_1_exploration_real_data.ipynb` for descriptive analyses.
-4. Run `notebooks/04_1_modelling_real_data.ipynb` for the **principal** models, tables and test metrics.
-5. Run `notebooks/05_results.ipynb` to regenerate the forecast visualisations; it may read `data/processed/forecast_predictions_2022_2025.csv` exported by the modelling notebook.
-6. Run `notebooks/04_2_modelling_hicp_lag1m.ipynb`, `notebooks/04_3_modelling_hicp1m_unemployment2m.ipynb` and `notebooks/06_pandemic_counterfactual.ipynb` for secondary diagnostics.
+The older annual experiment is separate: run `02_data_cleaning.ipynb`, `03_exploration_testing_smalldata.ipynb`, and `04_modelling_testing_smalldata.ipynb` only if reproducing that preliminary experiment.
 
+The starting monthly master CSV, `data/raw/sovereign_spread_quarterly.csv`, is already assembled. The original spreadsheet exports are retained; the exact manual steps that produced the master CSV from these exports and the market data must be documented by the author. The CISS and VIX files are already monthly; the code does not reproduce the original daily-to-monthly conversion. Redistribution permissions, especially for CEDIF market data, remain to be verified before submission.
 
-**Approximate full running time:** 
+**Approximate full running time:** Not yet measured after the refactor. Record a fresh-clone run on the course workspace before submission. No specialised accelerator is used by these models; actual workspace compatibility remains to be tested.
 
 ## Research limitations and attribution
 
 The exercise uses approximate publication lags and historically revised macroeconomic series rather than complete real-time vintages. The one- and twelve-month tests span a particular macro-financial regime; aggregate plots can mask country-specific errors. Exploratory ablations, alternative lags and counterfactual input replacements are **post-hoc diagnostics**, not independent test confirmations or causal estimates.
 
-ChatGPT was used to support code development/debugging, methodological discussion, analysis interpretation, and drafting/editing documentation. 
+ChatGPT was used to support code development/debugging, methodological discussion, analysis interpretation, and drafting/editing documentation.
 
-
+ChatGPT also assisted with the December 2026 reproducibility refactor: shared functions, explicit hyperparameter-grid passing, portable paths, separate monthly preparation, distinct diagnostic outputs, the unemployment partial-dependence correction, and four-panel figure generation. Existing model specifications and committed data/results were retained. A fresh-kernel execution check is required before submission.
